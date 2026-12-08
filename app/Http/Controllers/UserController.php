@@ -6,6 +6,7 @@ use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
@@ -27,10 +28,13 @@ class UserController extends Controller
     public function store(StoreUserRequest $request)
     {
         $validated = $request->validated();
-        User::create($validated);
+        $validated['password'] = Hash::make($validated['password']);
+
+        $user = User::create($validated);
 
         return response()->json([
         'message' => 'Utilisateur enregistré avec succès',
+        'id' => $user->id,
         ], 201);
 
     }
@@ -61,7 +65,7 @@ class UserController extends Controller
     {
         $user->delete();
         return response()->json([
-        'message' => 'User supprimer avec succès',
+        'message' => 'User supprimé avec succès',
         'topic' => $user,
         ]);
     }

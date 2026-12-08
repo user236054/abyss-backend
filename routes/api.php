@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\TopicController;
 use Illuminate\Http\Request;
@@ -13,3 +14,5 @@ Route::get('/user', function (Request $request) {
 Route::apiResource('users', UserController::class);
 Route::apiResource('topics', TopicController::class);
 Route::apiResource('profils', ProfilController::class);
+
+Route::post('/login', [AuthController::class, 'login']);

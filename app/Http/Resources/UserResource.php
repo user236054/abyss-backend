@@ -17,6 +17,7 @@ class UserResource extends JsonResource
         return [
         'id' => $this->id,
         'pseudo' => $this->pseudo,
+        'password' => $this->password,
         'created_at' => $this->created_at,
         ];
     }

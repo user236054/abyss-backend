@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-
+use Illuminate\Validation\Rules\Password;
 class StoreUserRequest extends FormRequest
 {
     /**
@@ -24,6 +24,12 @@ class StoreUserRequest extends FormRequest
     {
         return [
             'pseudo' => 'required|string',
+            'password' => Password::min(8)
+                         ->letters()
+                         ->mixedCase()
+                         ->numbers()
+                         ->symbols()
         ];
+                 
     }
 }
