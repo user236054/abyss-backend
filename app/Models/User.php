@@ -12,15 +12,13 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Laravel\Fortify\Contracts\PasskeyUser;
-use Laravel\Fortify\PasskeyAuthenticatable;
 
 #[Fillable(['pseudo', 'password'])]
 //#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements PasskeyUser
+class User extends Authenticatable 
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasUlids, PasskeyAuthenticatable;
+    use HasFactory, Notifiable, HasUlids;
 
     /**
      * Get the attributes that should be cast.
