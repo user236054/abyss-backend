@@ -12,7 +12,6 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Override;
 use Illuminate\Support\Str;
 
 
@@ -36,7 +35,7 @@ class User extends Authenticatable
         ];
     }
 
-    public function newUniqueId()
+    public function newUniqueId() : string
     {
         return (string) Str::uuid();
     }

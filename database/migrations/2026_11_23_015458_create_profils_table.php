@@ -17,7 +17,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('avatar')->nullable();
             $table->string('bio')->nullable();
-            $table->foreignUlidFor(User::class)->unique()->cascadeOnDelete();
+            $table->foreignUuidFor(User::class)->unique()->cascadeOnDelete();
             $table->timestamps();
         });
     }
