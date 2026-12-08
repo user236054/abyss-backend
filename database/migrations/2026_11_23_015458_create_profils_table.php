@@ -14,10 +14,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('profils', function (Blueprint $table) {
-            $table->ulid('id')->primary();
+            $table->uuid('id')->primary();
             $table->string('avatar')->nullable();
             $table->string('bio')->nullable();
-            $table->foreignUlidFor(User::class)->cascadeOnDelete()->unique();
+            $table->foreignUuidFor(User::class)->unique()->cascadeOnDelete();
             $table->timestamps();
         });
     }

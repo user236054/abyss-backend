@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use phpDocumentor\Reflection\PseudoTypes\True_;
 
 return new class extends Migration
 {
@@ -12,11 +13,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('replies', function (Blueprint $table) {
-            $table->ulid('id')->primary();
-            $table->longText('content');
-            $table->foreignUlid('user_id')->nullable()->constrained('users')->nullOnDelete();
-            $table->foreignUlid('topic_id')->nullable()->constrained('topics')->nullOnDelete();
-            $table->ulid('parent_reply_id')->nullable();
+            $table->uuid('id')->primary();
+            $table->boolean('is_anonym')->default(true);
+            $table->text('content');
+            $table->foreignUuid('user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('topic_id')->nullable()->constrained('topics')->nullOnDelete();
+            $table->uuid('parent_reply_id')->nullable();
             $table->timestamps();
         });
 
