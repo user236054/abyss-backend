@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 
-#[Fillable(['pseudo', 'password'])]
+#[Fillable(['pseudo', 'public_key', 'fingerprint', 'fingerprint_end_date', 'blocked_at'])]
 //#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable 
 {
