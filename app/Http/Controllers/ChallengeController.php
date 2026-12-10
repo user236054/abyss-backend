@@ -5,6 +5,11 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Ramsey\Uuid\Generator\RandomBytesGenerator;
+use Illuminate\Support\Str;
+use Illuminate\Support\Carbon;
+use function Laravel\Prompts\clear;
+use function Pest\Laravel\delete;
+use Illuminate\Support\Facades\Cache;
 
 class ChallengeController extends Controller
 {
@@ -35,6 +40,26 @@ class ChallengeController extends Controller
      //J'utilise base64_encode pour transformer $challenge en donnée facilement transportable
      $challenge_decoded = base64_encode($challenge);
 
+     //Generer le challenge_id
+     $challenge_id = Str::uuid()->toString();
+     //dd($challenge_id);
+
+     $challenge_key = "challenge_id: {$challenge_id}";
+    // dd($challenge_key);
+
+     //Le serveur stocke le challenge en cache
+     Cache::put($challenge_key, $challenge_decoded, now()->addMinutes(3));
+
+     if (Cache::has($challenge_key)) {
+     $cache = Cache::get($challenge_key);
+     
+}
+
+
+    
+     //Pour vider les données brutes du challenge une fois celui-ci généré
+     $challenge = null;
+     //dd($challenge);
      return response()->json([
      'message' => 'challenge généré avec succès',
      'challenge' =>$challenge_decoded,
