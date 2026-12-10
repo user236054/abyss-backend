@@ -21,7 +21,7 @@ class UserResource extends JsonResource
         'fingerprint_end_date' => $this->fingerprint_end_date,
         'blocked_at' => $this->blacked_at,
         'created_at' => $this->created_at,
-        'public_key' => $this-> public_key,
+        //'public_key' => $this-> public_key,
         ];
     }
 }

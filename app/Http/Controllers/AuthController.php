@@ -3,13 +3,10 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use App\Http\Controllers\ChallengeController;
-use Illuminate\Support\Facades\DB;
 Use OpenPGP;
 use OpenPGP_Message;
-use SignaturePacket_IssuerFingerprintPact;
 
 
 class AuthController extends Controller
@@ -56,14 +53,32 @@ return response()->json([
 ], 401);
 }
 
+$token = $user->createToken("auth_token")->plainTextToken;
+
 return response()->json([
 'message' => 'Défis rélévé. Connexion réussie !',
-'pseudo' => $user->pseudo
+'pseudo' => $user->pseudo,
+'token' => $token,
 ], 200);
 
 
 
 
+    }
+
+
+
+    public function logout(Request $request) {
+
+
+    $request->user()->currentAccessToken()->delete();
+
+    return response()->json([
+    'message' => 'Déconnexion réussie'
+    ], 200);
+    
+
+    
     }
 
     }

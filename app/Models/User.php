@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\HasApiTokens;
 
 
 #[Fillable(['pseudo', 'public_key', 'fingerprint', 'fingerprint_end_date', 'blocked_at'])]
@@ -20,7 +21,7 @@ use Illuminate\Support\Str;
 class User extends Authenticatable 
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasUuids;
+    use HasFactory, Notifiable, HasUuids, HasApiTokens;
 
     /**
      * Get the attributes that should be cast.

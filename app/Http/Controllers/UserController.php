@@ -88,7 +88,6 @@ class UserController extends Controller
         'id' => $user->id,
         'pseudo' => $pseudo,
         'fingerprint' => $fingerprint,
-        'fingerprint_end_date' => $fingerprint_end_date,
         ], 201);
 
     }
