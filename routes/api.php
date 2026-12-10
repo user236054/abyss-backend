@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ChallengeController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\TopicController;
 use Illuminate\Http\Request;
@@ -16,3 +17,5 @@ Route::apiResource('topics', TopicController::class);
 Route::apiResource('profils', ProfilController::class);
 
 Route::post('/login', [AuthController::class, 'login']);
+
+Route::get('/generate-challenge', [ChallengeController::class, 'generate_challenge']);

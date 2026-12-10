@@ -5,32 +5,66 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
+use App\Http\Controllers\ChallengeController;
+use Illuminate\Support\Facades\DB;
+Use OpenPGP;
+use OpenPGP_Message;
+use SignaturePacket_IssuerFingerprintPact;
+
+
 class AuthController extends Controller
 {
     public function login(Request $request, User $user)
     {
-    $validated = $request->validate([
-    'pseudo' => 'required|string',
-    'password' => 'required|string',
-    ]);
-    if(Auth::attempt($validated)) {
+    $get_challenge_signed = $request->all();
+    //dd($get_challenge_signed);
+    $unarmored = OpenPGP::unarmor($get_challenge_signed['signature'], 'PGP SIGNATURE');
+    $message = OpenPGP_Message::parse($unarmored);
+    //dd($message);
 
-    $request->session()->regenerate();
-    return response()->json([
+     $fingerprint = null;
 
-    'message' => 'Authentification réussie',
-    'pseudo' => Auth::$user()->pseudo,
-    ]);
+foreach ($message->packets as $packet) {
+    if ($packet instanceof \OpenPGP_SignaturePacket) {
+        $subpackets = array_merge($packet->hashed_subpackets, $packet->unhashed_subpackets);
+
+        foreach ($subpackets as $subpacket) {
+            // Tag 33 = Issuer Fingerprint
+            if (($subpacket->tag ?? null) === 33 && !empty($subpacket->data)) {
+                // On retire le 1er octet (version de clé 0x04) et on convertit en hexadécimal
+                $rawFingerprint = substr($subpacket->data, 1);
+                $fingerprint = strtoupper(bin2hex($rawFingerprint));
+                break 2;
+            }
+        }
     }
-
-    else {
-    return response()->json([
-    'Error' => 'Erreur lors de l\'authentiication',
-    ], 401);
-    }
-
-
-    
-
-    }    
 }
+
+//dd($fingerprint);
+
+
+
+//$user = DB::table('users')->where('fingerprint', '=', $fingerprint)->get();
+
+$user = User::Where('fingerprint', $fingerprint)->first();
+//dd($user);
+
+if(!$user) {
+
+return response()->json([
+'message' => 'Echec d\'authentifcation',
+], 401);
+}
+
+return response()->json([
+'message' => 'Défis rélévé. Connexion réussie !',
+'pseudo' => $user->pseudo
+], 200);
+
+
+
+
+    }
+
+    }
+

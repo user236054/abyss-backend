@@ -31,6 +31,7 @@ class StoreUserRequest extends FormRequest
     {
         return [
         'public_key' => ['required',
+        
         function (string $attribute, mixed $value, Closure $fail) {
  try {
                         $decoded = OpenPGP::unarmor(trim($value), 'PGP PUBLIC KEY BLOCK');
