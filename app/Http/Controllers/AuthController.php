@@ -7,17 +7,34 @@ use App\Models\User;
 use App\Http\Controllers\ChallengeController;
 Use OpenPGP;
 use OpenPGP_Message;
+use Illuminate\Support\Facades\Cache;
 
 
 class AuthController extends Controller
 {
     public function login(Request $request, User $user)
     {
+
     $get_challenge_signed = $request->all();
-    //dd($get_challenge_signed);
     $unarmored = OpenPGP::unarmor($get_challenge_signed['signature'], 'PGP SIGNATURE');
     $message = OpenPGP_Message::parse($unarmored);
     //dd($message);
+    //Récupération du challenge_id
+    $get_challenge_id = $get_challenge_signed['challenge_id'];
+    $challenge_key = "challenge_id:{$get_challenge_id}";
+    //dd($get_challenge_id);
+    //dd($challenge_key);
+
+    //Recupération et suprression automatique du catch
+    $get_cache = Cache::pull($challenge_key);
+    //dd($get_cache);
+
+    if(!$get_cache) {
+    return response()->json([
+    'message' => 'Challenge invalid ou expiré'
+    ], 401);
+    }
+
 
      $fingerprint = null;
 

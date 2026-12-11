@@ -23,8 +23,11 @@ class UserController extends Controller
     public function index()
     {
         $data = User::all();
+        //dd($data);
+        $count = $data->count();
         return response()->json([
         'message' => 'Donnée retourné avec succès',
+        'Nombre d\'utilisateur inscrit' => $count,
         'data' => UserResource::collection($data),
         ], 200);
     }
