@@ -14,12 +14,12 @@ Route::get('/user', function (Request $request) {
 
 Route::middleware('auth:sanctum')->group(function () {
 Route::apiResource('topics', TopicController::class)->except('index', 'show');
+Route::delete('/logout', [AuthController::class, 'logout']);
 Route::apiResource('profils', ProfilController::class);
 });
 
 Route::apiResource('topics', TopicController::class)->only('index', 'show');
 Route::apiResource('users', UserController::class);
 Route::post('/login', [AuthController::class, 'login']);
-Route::delete('/logout', [AuthController::class, 'logout']);
 
 Route::get('/generate-challenge', [ChallengeController::class, 'generate_challenge']);
