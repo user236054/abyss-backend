@@ -39,6 +39,8 @@ class ChallengeController extends Controller
      $challenge = random_bytes(100);
      //J'utilise base64_encode pour transformer $challenge en donnée facilement transportable
      $challenge_decoded = base64_encode($challenge);
+     $challenge_custom = strtoupper("abyss-auth-$challenge_decoded");
+     //dd($challenge_custom);
 
      //Generer le challenge_id
      $challenge_id = Str::uuid()->toString();
@@ -48,7 +50,7 @@ class ChallengeController extends Controller
     // dd($challenge_key);
 
      //Le serveur stocke le challenge en cache
-     Cache::put($challenge_key, $challenge_decoded, now()->addMinutes(3));
+     Cache::put($challenge_key, $challenge_custom, now()->addMinutes(3));
 
      if (Cache::has($challenge_key)) {
      $cache = Cache::get($challenge_key);
@@ -62,7 +64,7 @@ class ChallengeController extends Controller
      //dd($challenge);
      return response()->json([
      'message' => 'challenge généré avec succès',
-     'challenge' =>$challenge_decoded,
+     'challenge' =>$challenge_custom,
      'challenge_id' => $challenge_id,
 
      ], 200);

@@ -40,9 +40,18 @@ class TopicController extends Controller
      */
     public function show(Topic $topic)
     {
+    $topic->increment('watch_topic');
+    //dd($topic);
+    
+    
+   // foreach($watch_topic as $watch_topic) {
+    //$watch_topic += 1;
+    //return $watch_topic;
+   // }
         return response()->json([
         'message' => 'Topic retourné avec succès',
-        'topic' => new TopicResource($topic),
+        'data' => new TopicResource($topic),
+        'watch_topic' => $topic,
         ]);
     }
 
