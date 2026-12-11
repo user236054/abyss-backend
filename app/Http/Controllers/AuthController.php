@@ -85,8 +85,7 @@ return response()->json([
 
 
 
-    public function logout(Request $request) {
-
+    public function logout(Request $request, User $user) {
 
     $request->user()->currentAccessToken()->delete();
 
