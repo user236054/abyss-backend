@@ -23,8 +23,11 @@ class UserController extends Controller
     public function index()
     {
         $data = User::all();
+        //dd($data);
+        $count = $data->count();
         return response()->json([
         'message' => 'Donnée retourné avec succès',
+        'Nombre d\'utilisateur inscrit' => $count,
         'data' => UserResource::collection($data),
         ], 200);
     }
@@ -88,7 +91,6 @@ class UserController extends Controller
         'id' => $user->id,
         'pseudo' => $pseudo,
         'fingerprint' => $fingerprint,
-        'fingerprint_end_date' => $fingerprint_end_date,
         ], 201);
 
     }

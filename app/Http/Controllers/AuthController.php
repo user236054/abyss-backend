@@ -3,24 +3,38 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use App\Http\Controllers\ChallengeController;
-use Illuminate\Support\Facades\DB;
 Use OpenPGP;
 use OpenPGP_Message;
-use SignaturePacket_IssuerFingerprintPact;
+use Illuminate\Support\Facades\Cache;
 
 
 class AuthController extends Controller
 {
     public function login(Request $request, User $user)
     {
+
     $get_challenge_signed = $request->all();
-    //dd($get_challenge_signed);
     $unarmored = OpenPGP::unarmor($get_challenge_signed['signature'], 'PGP SIGNATURE');
     $message = OpenPGP_Message::parse($unarmored);
     //dd($message);
+    //Récupération du challenge_id
+    $get_challenge_id = $get_challenge_signed['challenge_id'];
+    $challenge_key = "challenge_id:{$get_challenge_id}";
+    //dd($get_challenge_id);
+    //dd($challenge_key);
+
+    //Recupération et suprression automatique du catch
+    $get_cache = Cache::pull($challenge_key);
+    //dd($get_cache);
+
+    if(!$get_cache) {
+    return response()->json([
+    'message' => 'Challenge invalid ou expiré'
+    ], 401);
+    }
+
 
      $fingerprint = null;
 
@@ -56,14 +70,32 @@ return response()->json([
 ], 401);
 }
 
+$token = $user->createToken("auth_token")->plainTextToken;
+
 return response()->json([
 'message' => 'Défis rélévé. Connexion réussie !',
-'pseudo' => $user->pseudo
+'pseudo' => $user->pseudo,
+'token' => $token,
 ], 200);
 
 
 
 
+    }
+
+
+
+    public function logout(Request $request) {
+
+
+    $request->user()->currentAccessToken()->delete();
+
+    return response()->json([
+    'message' => 'Déconnexion réussie'
+    ], 200);
+    
+
+    
     }
 
     }

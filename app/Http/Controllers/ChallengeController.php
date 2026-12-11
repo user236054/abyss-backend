@@ -44,7 +44,7 @@ class ChallengeController extends Controller
      $challenge_id = Str::uuid()->toString();
      //dd($challenge_id);
 
-     $challenge_key = "challenge_id: {$challenge_id}";
+     $challenge_key = "challenge_id:{$challenge_id}";
     // dd($challenge_key);
 
      //Le serveur stocke le challenge en cache
@@ -63,6 +63,7 @@ class ChallengeController extends Controller
      return response()->json([
      'message' => 'challenge généré avec succès',
      'challenge' =>$challenge_decoded,
+     'challenge_id' => $challenge_id,
 
      ], 200);
     }
