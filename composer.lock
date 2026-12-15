@@ -3784,16 +3784,16 @@
         },
         {
             "name": "spatie/laravel-query-builder",
-            "version": "7.3.9",
+            "version": "7.3.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-query-builder.git",
-                "reference": "cc3c04129a87bb910570d97d9c44fe0ca9ef6656"
+                "reference": "d2b128cbebfa33d1414f21cb1df5c44c45c1a07b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-query-builder/zipball/cc3c04129a87bb910570d97d9c44fe0ca9ef6656",
-                "reference": "cc3c04129a87bb910570d97d9c44fe0ca9ef6656",
+                "url": "https://api.github.com/repos/spatie/laravel-query-builder/zipball/d2b128cbebfa33d1414f21cb1df5c44c45c1a07b",
+                "reference": "d2b128cbebfa33d1414f21cb1df5c44c45c1a07b",
                 "shasum": ""
             },
             "require": {
@@ -3854,7 +3854,7 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-11-13T09:17:31+00:00"
+            "time": "2026-12-15T11:09:04+00:00"
         },
         {
             "name": "symfony/clock",

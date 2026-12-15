@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChallengeController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\ReplyController;
 use App\Http\Controllers\TopicController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,7 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::apiResource('topics', TopicController::class)->except('index', 'show');
 Route::delete('/logout', [AuthController::class, 'logout']);
 Route::apiResource('profils', ProfilController::class);
+Route::apiResource('replies', ReplyController::class);
 });
 
 Route::apiResource('topics', TopicController::class)->only('index', 'show');
