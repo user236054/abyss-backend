@@ -14,6 +14,7 @@ class ReplyController extends Controller
     public function index()
     {
         $data = Reply::all();
+
         return response()->json([
         'message' => 'Donnée retourné avec succès',
         'data' => $data,
@@ -25,7 +26,13 @@ class ReplyController extends Controller
      */
     public function store(StoreReplyRequest $request)
     {
-        //
+        $validated = $request->validated();
+        Reply::create($validated);
+
+        return response()->json([
+        'message' => 'Commentaire posté avec succès',
+
+        ], 201);
     }
 
     /**
