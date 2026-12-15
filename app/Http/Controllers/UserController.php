@@ -22,7 +22,7 @@ class UserController extends Controller
      */
     public function index()
     {
-        $data = User::all();
+        $data = User::latest()->get();
         //dd($data);
         $count = $data->count();
         return response()->json([
@@ -123,7 +123,6 @@ class UserController extends Controller
         $user->delete();
         return response()->json([
         'message' => 'User supprimé avec succès',
-        'topic' => $user,
         ]);
     }
 }

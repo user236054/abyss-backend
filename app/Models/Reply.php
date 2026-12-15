@@ -15,6 +15,13 @@ class Reply extends Model
     /** @use HasFactory<\Database\Factories\ReplyFactory> */
     use HasFactory, HasUuids;
 
+    protected $fillable = [
+    'content',
+    'user_id',
+    'topic_id',
+    'reply_id'
+    ];
+
     public function user() : BelongsTo
     {
 
