@@ -50,7 +50,7 @@ class ChallengeController extends Controller
     // dd($challenge_key);
 
      //Le serveur stocke le challenge en cache
-     Cache::put($challenge_key, $challenge_custom, now()->addMinutes(3));
+     Cache::put($challenge_key, $challenge_custom, now()->addMinutes(10));
 
      if (Cache::has($challenge_key)) {
      $cache = Cache::get($challenge_key);

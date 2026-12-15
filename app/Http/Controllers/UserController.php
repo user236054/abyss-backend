@@ -14,6 +14,7 @@ use OpenPGP_PublicSubkeyPacket;
 use Illuminate\Support\Carbon;
 use OpenPGP_SignaturePacket;
 use OpenPGP_SignaturePacket_KeyExpirationTimePacket;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class UserController extends Controller
 {
@@ -22,7 +23,8 @@ class UserController extends Controller
      */
     public function index()
     {
-        $data = User::latest()->get();
+        //$data = User::latest()->get();
+        $data = QueryBuilder::for(User::class)->allowedFilters('pseudo')->get();
         //dd($data);
         $count = $data->count();
         return response()->json([
