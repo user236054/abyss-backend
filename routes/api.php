@@ -17,11 +17,11 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::apiResource('topics', TopicController::class)->except('index', 'show');
 Route::delete('/logout', [AuthController::class, 'logout']);
 Route::apiResource('profils', ProfilController::class);
-Route::apiResource('replies', ReplyController::class)->except('index', 'show');
+Route::apiResource('replies', ReplyController::class)->except('index', 'show', 'destroy');
 });
 
 Route::apiResource('topics', TopicController::class)->only('index', 'show');
-Route::apiResource('replies', ReplyController::class)->only('index', 'show');
+Route::apiResource('replies', ReplyController::class)->only('index', 'show', 'destroy');
 Route::apiResource('users', UserController::class);
 Route::post('/login', [AuthController::class, 'login']);
 

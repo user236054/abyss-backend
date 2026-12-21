@@ -15,7 +15,7 @@ class Topic extends Model
     /** @use HasFactory<\Database\Factories\TopicFactory> */
     use HasFactory, HasUuids;
 
-    protected $fillable = ['title', 'content', 'user_id'];
+    protected $fillable = ['title', 'content', 'user_id', 'is_anonym'];
 
     public function user() : BelongsTo
     {
