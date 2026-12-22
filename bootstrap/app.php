@@ -15,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
          $middleware->alias([
-        'auth.session' => Auth::class
+        'auth.sanctum' => Auth::class
     ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

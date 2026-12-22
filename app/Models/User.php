@@ -9,18 +9,19 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Laravel\Fortify\Contracts\PasskeyUser;
-use Laravel\Fortify\PasskeyAuthenticatable;
+use Illuminate\Support\Str;
+use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['pseudo', 'password'])]
+
+#[Fillable(['pseudo', 'public_key', 'fingerprint', 'fingerprint_end_date', 'blocked_at'])]
 //#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements PasskeyUser
+class User extends Authenticatable 
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasUlids, PasskeyAuthenticatable;
+    use HasFactory, Notifiable, HasUuids, HasApiTokens;
 
     /**
      * Get the attributes that should be cast.
@@ -33,6 +34,11 @@ class User extends Authenticatable implements PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function newUniqueId() : string
+    {
+        return (string) Str::uuid();
     }
 
     public function profil() : HasOne

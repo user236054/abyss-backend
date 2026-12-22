@@ -19,7 +19,7 @@ class TopicFactory extends Factory
     {
         return [
             'title' => fake()->sentence(),
-            'content' => fake()->paragraphs(),
+            'content' => fake()->paragraph(),
         ];
     }
 

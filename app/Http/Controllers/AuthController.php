@@ -3,34 +3,57 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
+use App\Services\OpenPgpSignedChallengeVerifier;
+use Illuminate\Support\Facades\Validator;
+
 class AuthController extends Controller
 {
-    public function login(Request $request, User $user)
+    public function login(Request $request, OpenPgpSignedChallengeVerifier $verifier)
     {
-    $validated = $request->validate([
-    'pseudo' => 'required|string',
-    'password' => 'required|string',
-    ]);
-    if(Auth::attempt($validated)) {
+        $validated = Validator::make($request->all(), [
+            'challenge_id' => ['required', 'uuid'],
+            'signed_message' => ['required', 'string', 'max:20000'],
+        ])->validate();
 
-    $request->session()->regenerate();
-    return response()->json([
+        $challenge = Cache::pull("challenge_id:{$validated['challenge_id']}");
 
-    'message' => 'Authentification réussie',
-    'pseudo' => Auth::$user()->pseudo,
-    ]);
+        if (! is_string($challenge)) {
+            return response()->json(['message' => 'Challenge invalide ou expiré. Tire une nouvelle pièce.'], 401);
+        }
+
+        $fingerprint = $verifier->fingerprintFromSignedMessage($validated['signed_message']);
+        $user = $fingerprint
+            ? User::whereRaw('UPPER(fingerprint) = ?', [$fingerprint])->first()
+            : null;
+
+        if (! $user || ! $verifier->verify($user, $validated['signed_message'], $challenge)) {
+            return response()->json(['message' => 'Signature invalide ou refusée. Vérifie la pièce signée puis réessaie.'], 401);
+        }
+
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        return response()->json([
+            'message' => 'Connexion réussie.',
+            'pseudo' => $user->pseudo,
+            'token' => $token,
+        ]);
     }
 
-    else {
+
+
+    public function logout(Request $request, User $user) {
+
+    $request->user()->currentAccessToken()->delete();
+
     return response()->json([
-    'Error' => 'Erreur lors de l\'authentiication',
-    ], 401);
-    }
-
-
+    'message' => 'Déconnexion réussie'
+    ], 200);
     
 
-    }    
-}
+    
+    }
+
+    }
+

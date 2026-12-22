@@ -17,10 +17,12 @@ class UserSeeder extends Seeder
     public function run(): void
     {
 
+    //$user = User::FindOrFail('351b2c2c-3c65-4997-b1ff-9e064e123c54');
+
     User::factory(10)
-    ->has(Profil::factory())
-    ->has(Topic::factory())
-    ->has(Reply::factory())
+    //->has(Profil::factory())
+    ->has(Topic::factory(3))
+    //->has(Reply::factory())
     ->create();
         
     }

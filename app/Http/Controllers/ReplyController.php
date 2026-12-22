@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreReplyRequest;
 use App\Http\Requests\UpdateReplyRequest;
 use App\Models\Reply;
+use App\Models\Topic;
+use App\Http\Resources\ReplyResource;
 
 class ReplyController extends Controller
 {
@@ -14,9 +16,10 @@ class ReplyController extends Controller
     public function index()
     {
         $data = Reply::all();
+
         return response()->json([
         'message' => 'Donnée retourné avec succès',
-        'data' => $data,
+        'data' => ReplyResource::collection($data),
         ], 200);
     }
 
@@ -25,7 +28,23 @@ class ReplyController extends Controller
      */
     public function store(StoreReplyRequest $request)
     {
-        //
+        $validated = $request->validated();
+        //dd($validated);
+
+        //dd($request);
+        $topic_id = $request->topic_id;
+        $user_id = $request->user_id;
+        Reply::create([
+        ...$validated,
+        'topic_id' => $topic_id,
+        'user_id' => $user_id,
+    
+        ]);
+
+        return response()->json([
+        'message' => 'Commentaire posté avec succès',
+
+        ], 201);
     }
 
     /**
@@ -33,7 +52,10 @@ class ReplyController extends Controller
      */
     public function show(Reply $reply)
     {
-        //
+        return response()->json([
+        'message' => 'Commentaire retourné avec succès',
+        'data' => new ReplyResource($reply),
+        ]);
     }
 
     /**
@@ -49,6 +71,9 @@ class ReplyController extends Controller
      */
     public function destroy(Reply $reply)
     {
-        //
+        $reply->delete();
+        return response()->json([
+        'message' => 'Commentaire supprimé avec succès'
+        ],200);
     }
 }

@@ -23,8 +23,10 @@ class StoreTopicRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'user_id' => 'required|string',
             'title' => 'required|string',
-            'content' => 'required|string'
+            'content' => 'required|string',
+            'is_anonym' => 'required|bool:true, false'
         ];
     }
 }

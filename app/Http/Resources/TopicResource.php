@@ -18,10 +18,11 @@ class TopicResource extends JsonResource
     {
         return [
         //A enlever quand je serais en prod afin d'eviter d'eventuel rsique de piratage
+        'is_anonym' => $this->is_anonym,
         'id' => $this->id,
         'title' => $this->title,
         'content' => $this->content,
-        'user' => $this->user->pseudo,
+        'user' =>  ! $this->anonym == false ? $this->user?->pseudo : null,
         'created_at' => $this->created_at,
         'watch_topic' => $this->watch_topic,
         ];

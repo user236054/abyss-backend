@@ -12,11 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('topics', function (Blueprint $table) {
-            $table->ulid('id')->primary();
+            $table->uuid('id')->primary();
             $table->string('title');
-            $table->longText('content');
-            $table->foreignUlid('user_id')->constrained('users')->unique()->nullOnDelete();
-            $table->unsignedInteger('watch_topic')->nullable();
+            $table->text('content');
+            $table->foreignUuid('user_id')->constrained('users')->unique()->nullOnDelete();
+            $table->unsignedInteger('watch_topic')->default(1);
             $table->timestamps();
         });
     }
