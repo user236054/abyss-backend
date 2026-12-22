@@ -24,6 +24,7 @@ class StoreReplyRequest extends FormRequest
     {
         return [
             'content' => 'required|string',
+            'is_anonyme' => 'required|bool:true,false'
         ];
     }
 }
