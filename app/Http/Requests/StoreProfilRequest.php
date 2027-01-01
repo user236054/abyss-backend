@@ -23,9 +23,9 @@ class StoreProfilRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => 'required|exists:users,id',
-            'avatar' => 'nullable|image|mimes:png,jpg,jpeg,gif|max:2048',
+            'avatar' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
             'bio' => 'nullable|string',
+            'remove_avatar' => 'nullable|boolean',
         ];
     }
 }
