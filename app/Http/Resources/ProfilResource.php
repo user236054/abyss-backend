@@ -18,6 +18,7 @@ class ProfilResource extends JsonResource
         'id' => $this->id,
         'pseudo' => $this->user->pseudo,
         'avatar' => $this->avatar,
+        'avatar_url' => $this->avatar ? url('/storage/'.$this->avatar) : null,
         'bio' => $this->bio,
         'created_at' => $this->created_at,
         ];

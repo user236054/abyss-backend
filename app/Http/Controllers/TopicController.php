@@ -14,7 +14,7 @@ class TopicController extends Controller
      */
     public function index()
     {
-        $data = Topic::latest()->get();
+        $data = Topic::with(['user.profil'])->latest()->get();
         return response()->json([
         'message' => 'Donnée retourné avec succès',
         'data' => TopicResource::collection($data),
@@ -27,6 +27,9 @@ class TopicController extends Controller
     public function store(StoreTopicRequest $request)
     {
         $validated = $request->validated();
+        $validated['user_id'] = $validated['is_anonym']
+            ? null
+            : $request->user()->id;
 
         Topic::create($validated);
         return response()->json([
@@ -40,6 +43,7 @@ class TopicController extends Controller
      */
     public function show(Topic $topic)
     {
+    $topic->load('user.profil');
     $topic->increment('watch_topic');
     //dd($topic);
     

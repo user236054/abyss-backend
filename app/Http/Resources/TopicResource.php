@@ -16,13 +16,19 @@ class TopicResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $signed = ! (bool) $this->is_anonym;
+        $avatar = $signed ? ($this->user?->profil?->avatar) : null;
+
         return [
-        //A enlever quand je serais en prod afin d'eviter d'eventuel rsique de piratage
         'is_anonym' => $this->is_anonym,
         'id' => $this->id,
         'title' => $this->title,
         'content' => $this->content,
-        'user' =>  ! $this->anonym == false ? $this->user?->pseudo : null,
+        'user' => $signed ? [
+            'pseudo' => $this->user?->pseudo,
+            'avatar' => $avatar,
+            'avatar_url' => $avatar ? url('/storage/'.$avatar) : null,
+        ] : null,
         'created_at' => $this->created_at,
         'watch_topic' => $this->watch_topic,
         ];

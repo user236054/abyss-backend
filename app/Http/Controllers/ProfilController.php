@@ -6,7 +6,9 @@ use App\Http\Requests\StoreProfilRequest;
 use App\Http\Requests\UpdateProfilRequest;
 use App\Models\Profil;
 use App\Http\Resources\ProfilResource;
-use Spatie\QueryBuilder\QueryBuilder;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Str;
 
 class ProfilController extends Controller
 {
@@ -15,7 +17,7 @@ class ProfilController extends Controller
      */
     public function index()
     {
-         $data = Profil::all();
+         $data = Profil::where('user_id', request()->user()->id)->get();
          
         return response()->json([
         'message' => 'Donnée retourné avec succès',
@@ -29,16 +31,33 @@ class ProfilController extends Controller
     public function store(StoreProfilRequest $request)
     {
         $validated = $request->validated();
-        //$validated['user_id'] = $request->user()->id;
+        $profile = Profil::where('user_id', $request->user()->id)->first();
+        $oldAvatar = $profile?->avatar;
+        $data = [
+            'user_id' => $request->user()->id,
+            'bio' => $validated['bio'] ?? null,
+        ];
 
-        if($request->hasFile('avatar')) {
-        $validated['avatar'] = $request->file('avatar')->store('avatars', 'public');
+        if ($request->hasFile('avatar')) {
+            $data['avatar'] = $this->sanitizeAndStoreAvatar($request->file('avatar'));
+        } elseif (($validated['remove_avatar'] ?? false)) {
+            $data['avatar'] = null;
+        } else {
+            $data['avatar'] = $profile?->avatar;
         }
 
-        Profil::create($validated);
+        $profile = Profil::updateOrCreate(
+            ['user_id' => $request->user()->id],
+            $data,
+        );
+
+        if ($oldAvatar && $oldAvatar !== $profile->avatar) {
+            Storage::disk('public')->delete($oldAvatar);
+        }
 
         return response()->json([
         'message' => 'Profil personnalisé avec succès',
+        'data' => new ProfilResource($profile),
         ], 201);
     }
 
@@ -67,5 +86,53 @@ class ProfilController extends Controller
     public function destroy(Profil $profil)
     {
         //J'ai pas besoin d'un méthode delete pour le profil car grace à ma contrainte de clé étrangère, un utilisateur supprimé esuprrime automatiquement son profil
+    }
+
+    private function sanitizeAndStoreAvatar($file): string
+    {
+        $mime = $file->getMimeType();
+        $image = match ($mime) {
+            'image/jpeg' => imagecreatefromjpeg($file->getRealPath()),
+            'image/png' => imagecreatefrompng($file->getRealPath()),
+            'image/webp' => imagecreatefromwebp($file->getRealPath()),
+            default => false,
+        };
+
+        if (! $image) {
+            throw ValidationException::withMessages([
+                'avatar' => ['La photo ne peut pas être traitée.'],
+            ]);
+        }
+
+        $extension = match ($mime) {
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            default => 'jpg',
+        };
+        $path = 'avatars/'.Str::uuid().'.'.$extension;
+        $temporaryPath = tempnam(sys_get_temp_dir(), 'abyss-avatar-');
+
+        try {
+            $written = match ($mime) {
+                'image/jpeg' => imagejpeg($image, $temporaryPath, 90),
+                'image/png' => imagepng($image, $temporaryPath, 6),
+                'image/webp' => imagewebp($image, $temporaryPath, 90),
+            };
+
+            if (! $written) {
+                throw ValidationException::withMessages([
+                    'avatar' => ['La photo ne peut pas être enregistrée.'],
+                ]);
+            }
+
+            Storage::disk('public')->put($path, file_get_contents($temporaryPath));
+        } finally {
+            imagedestroy($image);
+            if (is_string($temporaryPath) && file_exists($temporaryPath)) {
+                unlink($temporaryPath);
+            }
+        }
+
+        return $path;
     }
 }
